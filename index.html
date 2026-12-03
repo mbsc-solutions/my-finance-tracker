@@ -201,6 +201,59 @@ document.getElementById("transferForm").addEventListener("submit", function(even
 });
 </script>
 
+<h2 class="section-title">Payables – Money I Need to Pay</h2>
+
+<section class="card">
+  <h3 style="margin-bottom:15px">Add New Payable</h3>
+
+  <form id="payableForm">
+    <label for="payableName">Person / Name</label>
+    <input id="payableName" type="text" placeholder="Enter person name" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+    <label for="payableAmount">Total Amount (₹)</label>
+    <input id="payableAmount" type="number" min="0.01" step="0.01" required
+      placeholder="Enter amount"
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+    <label for="payableDueDate">Due Date</label>
+    <input id="payableDueDate" type="date" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+    <button type="submit"
+      style="padding:12px 20px;margin-top:10px;background:#3185f5;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+      Add Payable
+    </button>
+  </form>
+</section>
+
+<section class="card" style="margin-top:15px">
+  <h3 style="margin-bottom:15px">Record a Payment</h3>
+
+  <form id="payablePaymentForm">
+    <label for="payableSelect">Select Person</label>
+    <select id="payableSelect" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+      <option value="">Select person</option>
+    </select>
+
+    <label for="payablePaymentAmount">Payment Amount (₹)</label>
+    <input id="payablePaymentAmount" type="number" min="0.01" step="0.01"
+      required placeholder="Enter payment amount"
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+    <button type="submit"
+      style="padding:12px 20px;margin-top:10px;background:#20bd83;color:#07131a;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+      Save Payment
+    </button>
+  </form>
+</section>
+
+<section class="card" style="margin-top:15px">
+  <h3 style="margin-bottom:15px">Payables History & Outstanding</h3>
+  <div id="payablesList"></div>
+</section>
+
 <h2 class="section-title">Transaction History</h2>
 
 <section class="card">

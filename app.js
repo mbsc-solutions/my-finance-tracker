@@ -1,3 +1,4 @@
+
 const STORAGE_KEY = "myFinanceTrackerNew";
 
 const allocation = {
@@ -7,28 +8,38 @@ const allocation = {
   jar: 10
 };
 
-let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-  income: 0,
-  expenses: 0,
-  parts: {
-    personal: 0,
-    saving: 0,
-    emergency: 0,
-    jar: 0
-  },
-  transactions: []
+let data;
+
+try {
+  data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch {
+  data = {};
+}
+
+data.income = Number(data.income) || 0;
+data.expenses = Number(data.expenses) || 0;
+
+data.parts = {
+  personal: Number(data.parts?.personal) || 0,
+  saving: Number(data.parts?.saving) || 0,
+  emergency: Number(data.parts?.emergency) || 0,
+  jar: Number(data.parts?.jar) || 0
 };
 
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  renderDashboard();
-}
+data.transactions = Array.isArray(data.transactions)
+  ? data.transactions
+  : [];
 
 function money(amount) {
   return "₹" + Number(amount).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  renderDashboard();
 }
 
 function renderDashboard() {
@@ -53,6 +64,8 @@ function renderDashboard() {
 
   document.getElementById("jar").textContent =
     money(data.parts.jar);
+
+  renderTransactions();
 }
 
 function addIncome(amount) {
@@ -83,41 +96,121 @@ function addExpense(amount, deductions) {
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("Enter a valid expense amount.");
-    return;
+    return false;
   }
 
-  const totalSelected = Object.values(deductions)
-    .reduce((sum, value) => sum + Number(value || 0), 0);
+  const parts = ["personal", "saving", "emergency", "jar"];
 
-  if (Math.abs(totalSelected - amount) > 0.001) {
-    alert("Selected deductions must equal the expense amount.");
-    return;
-  }
+  for (const part of parts) {
+    const value = Number(deductions[part]);
 
-  for (const part of Object.keys(deductions)) {
-    const deduction = Number(deductions[part] || 0);
-
-    if (!Number.isFinite(deduction) || deduction < 0 ||
-        deduction > data.parts[part]) {
-      alert("Insufficient balance in " + part);
-      return;
+    if (!Number.isFinite(value) || value < 0) {
+      alert("Please enter valid deduction amounts.");
+      return false;
     }
   }
 
-  Object.keys(deductions).forEach(part => {
-    data.parts[part] -= Number(deductions[part] || 0);
-  });
+  const totalSelected = parts.reduce(
+    (sum, part) => sum + Number(deductions[part]), 0
+  );
+
+  if (Math.abs(totalSelected - amount) > 0.001) {
+    alert("Deduction amounts must equal the total expense.");
+    return false;
+  }
+
+  for (const part of parts) {
+    if (deductions[part] > data.parts[part]) {
+      alert("Insufficient balance in " + part + ".");
+      return false;
+    }
+  }
+
+  for (const part of parts) {
+    data.parts[part] -= Number(deductions[part]);
+  }
 
   data.expenses += amount;
 
   data.transactions.push({
     type: "Expense",
     amount,
-    deductions,
+    deductions: { ...deductions },
     date: new Date().toISOString()
   });
 
   saveData();
+  return true;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function renderTransactions() {
+  const container = document.getElementById("transactionHistory");
+  if (!container) return;
+
+  if (data.transactions.length === 0) {
+    container.innerHTML =
+      '<p style="color:var(--muted)">No transactions yet.</p>';
+    return;
+  }
+
+  const partNames = {
+    personal: "Personal – SBI",
+    saving: "Savings – IPPB",
+    emergency: "Emergency – IPPB",
+    jar: "Jar – On Payment"
+  };
+
+  container.innerHTML = [...data.transactions]
+    .reverse()
+    .map(transaction => {
+      const date = new Date(transaction.date);
+      const dateText = Number.isNaN(date.getTime())
+        ? "Date unavailable"
+        : date.toLocaleString("en-IN");
+
+      let details = "";
+
+      if (transaction.type === "Expense" && transaction.deductions) {
+        details = Object.entries(transaction.deductions)
+          .filter(([, value]) => Number(value) > 0)
+          .map(([part, value]) =>
+            `${partNames[part] || escapeHTML(part)}: ${money(value)}`
+          )
+          .join(" | ");
+      } else if (transaction.type === "Income") {
+        details = "Automatically allocated: 50% / 20% / 20% / 10%";
+      }
+
+      const isIncome = transaction.type === "Income";
+
+      return `
+        <div style="background:var(--panel-light);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <strong>${escapeHTML(transaction.type)}</strong>
+            <strong class="${isIncome ? "green" : "red"}">
+              ${isIncome ? "+" : "-"}${money(transaction.amount)}
+            </strong>
+          </div>
+          <p style="color:var(--muted);font-size:12px;margin-top:8px">
+            ${escapeHTML(dateText)}
+          </p>
+          <p style="color:var(--muted);font-size:12px;margin-top:6px">
+            ${escapeHTML(details)}
+          </p>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 renderDashboard();

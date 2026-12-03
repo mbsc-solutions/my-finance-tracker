@@ -383,6 +383,42 @@ document.getElementById("transferForm").addEventListener("submit", function(even
   </div>
 </section>
 
+<h2 class="section-title">Backup & Restore</h2>
+
+<section class="card">
+  <h3 style="margin-bottom:15px">Download Backup</h3>
+
+  <p style="color:var(--muted);margin-bottom:15px">
+    Save all your Finance Tracker data as a backup file.
+  </p>
+
+  <button type="button" id="downloadBackup"
+    style="padding:12px 20px;background:#3185f5;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+    Download Backup
+  </button>
+
+  <p id="backupDate" style="margin-top:12px;color:var(--muted);font-size:13px">
+    Last Backup: Not available
+  </p>
+</section>
+
+<section class="card" style="margin-top:15px">
+  <h3 style="margin-bottom:15px">Restore Backup</h3>
+
+  <p style="color:var(--muted);margin-bottom:15px">
+    Select a previously downloaded JSON backup file to restore your data.
+    Restoring will replace the current Finance Tracker data.
+  </p>
+
+  <input type="file" id="restoreBackupFile" accept=".json,application/json"
+    style="width:100%;padding:12px;margin-bottom:15px;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+  <button type="button" id="restoreBackup"
+    style="padding:12px 20px;background:#20bd83;color:#07131a;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+    Restore Backup
+  </button>
+</section>
+
   </main>
 
   <script src="app.js"></script>

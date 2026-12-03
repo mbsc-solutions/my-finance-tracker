@@ -338,6 +338,51 @@ document.getElementById("transferForm").addEventListener("submit", function(even
 </section>
 </main>
 
+<h2 class="section-title">Reports Dashboard</h2>
+
+<section class="card">
+  <h3 style="margin-bottom:15px">Income & Expense Reports</h3>
+
+  <label for="reportType">Report Period</label>
+  <select id="reportType"
+    style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+    <option value="daily">Daily Report</option>
+    <option value="monthly">Monthly Report</option>
+    <option value="yearly">Yearly Report</option>
+  </select>
+
+  <div id="dailyReportFilter">
+    <label for="reportDate">Select Date</label>
+    <input id="reportDate" type="date"
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+  </div>
+
+  <div id="monthlyReportFilter" style="display:none">
+    <label for="reportMonth">Select Month</label>
+    <input id="reportMonth" type="month"
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+  </div>
+
+  <div id="yearlyReportFilter" style="display:none">
+    <label for="reportYear">Select Year</label>
+    <input id="reportYear" type="number" min="2000" max="2100"
+      placeholder="2026"
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+  </div>
+
+  <button type="button" id="generateReport"
+    style="padding:12px 20px;margin-top:10px;background:#3185f5;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+    Generate Report
+  </button>
+</section>
+
+<section class="card" style="margin-top:15px">
+  <h3 style="margin-bottom:15px">Report Results</h3>
+  <div id="reportResults">
+    <p style="color:var(--muted)">Select a period and generate your report.</p>
+  </div>
+</section>
+
   </main>
 
   <script src="app.js"></script>

@@ -107,18 +107,21 @@ function addExpense(amount, deductions) {
   }
 
   const parts = Object.keys(partNames);
+  const cleanDeductions = {};
 
   for (const part of parts) {
-    const value = Number(deductions[part]);
+    const value = Number(deductions[part] || 0);
 
     if (!Number.isFinite(value) || value < 0) {
       alert("Please enter valid deduction amounts.");
       return false;
     }
+
+    cleanDeductions[part] = value;
   }
 
   const totalSelected = parts.reduce(
-    (sum, part) => sum + Number(deductions[part]), 0
+    (sum, part) => sum + cleanDeductions[part], 0
   );
 
   if (Math.abs(totalSelected - amount) > 0.001) {
@@ -127,14 +130,14 @@ function addExpense(amount, deductions) {
   }
 
   for (const part of parts) {
-    if (deductions[part] > data.parts[part]) {
+    if (cleanDeductions[part] > data.parts[part] + 0.001) {
       alert("Insufficient balance in " + partNames[part]);
       return false;
     }
   }
 
   for (const part of parts) {
-    data.parts[part] -= Number(deductions[part]);
+    data.parts[part] -= cleanDeductions[part];
   }
 
   data.expenses += amount;
@@ -142,7 +145,7 @@ function addExpense(amount, deductions) {
   data.transactions.push({
     type: "Expense",
     amount,
-    deductions: { ...deductions },
+    deductions: cleanDeductions,
     date: new Date().toISOString()
   });
 
@@ -163,7 +166,7 @@ function addTransfer(from, to, amount) {
     return false;
   }
 
-  if (amount > data.parts[from]) {
+  if (amount > data.parts[from] + 0.001) {
     alert("Insufficient balance in " + partNames[from]);
     return false;
   }
@@ -193,6 +196,122 @@ function escapeHTML(value) {
   })[character]);
 }
 
+// DELETE TRANSACTION
+function deleteTransaction(index) {
+  const transaction = data.transactions[index];
+
+  if (!transaction) {
+    alert("Transaction not found.");
+    return;
+  }
+
+  const type = transaction.type;
+  const amount = Number(transaction.amount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("This transaction cannot be deleted safely.");
+    return;
+  }
+
+  if (!confirm(
+    "Are you sure you want to delete this " +
+    type + " transaction?\n\n" +
+    money(amount) +
+    "\n\nThe related balances will also be adjusted."
+  )) {
+    return;
+  }
+
+  // DELETE INCOME
+  if (type === "Income") {
+    const shares = {};
+
+    for (const part of Object.keys(allocation)) {
+      shares[part] = amount * allocation[part] / 100;
+    }
+
+    for (const part of Object.keys(shares)) {
+      if (data.parts[part] + 0.001 < shares[part]) {
+        alert(
+          "Cannot delete this income safely.\n\n" +
+          partNames[part] +
+          " does not have enough available balance.\n" +
+          "Please reverse related expenses or transfers first."
+        );
+        return;
+      }
+    }
+
+    for (const part of Object.keys(shares)) {
+      data.parts[part] -= shares[part];
+
+      if (Math.abs(data.parts[part]) < 0.001) {
+        data.parts[part] = 0;
+      }
+    }
+
+    data.income -= amount;
+  }
+
+  // DELETE EXPENSE
+  else if (type === "Expense") {
+    const deductions = transaction.deductions || {};
+
+    for (const part of Object.keys(partNames)) {
+      const value = Number(deductions[part] || 0);
+
+      if (!Number.isFinite(value) || value < 0) {
+        alert("Invalid expense record. Cannot delete safely.");
+        return;
+      }
+    }
+
+    for (const part of Object.keys(partNames)) {
+      data.parts[part] += Number(deductions[part] || 0);
+    }
+
+    data.expenses -= amount;
+  }
+
+  // DELETE TRANSFER
+  else if (type === "Transfer") {
+    const from = transaction.from;
+    const to = transaction.to;
+
+    if (!partNames[from] || !partNames[to] || from === to) {
+      alert("Invalid transfer record. Cannot delete safely.");
+      return;
+    }
+
+    if (data.parts[to] + 0.001 < amount) {
+      alert(
+        "Cannot delete this transfer safely.\n\n" +
+        "The destination Part does not have enough balance.\n" +
+        "Please reverse later transactions first."
+      );
+      return;
+    }
+
+    data.parts[to] -= amount;
+    data.parts[from] += amount;
+
+    if (Math.abs(data.parts[to]) < 0.001) {
+      data.parts[to] = 0;
+    }
+  }
+
+  else {
+    alert("This transaction type is not supported for deletion here.");
+    return;
+  }
+
+  data.transactions.splice(index, 1);
+
+  saveData();
+
+  alert("Transaction deleted successfully.");
+}
+
 function renderTransactions() {
   const container = document.getElementById("transactionHistory");
   if (!container) return;
@@ -203,9 +322,8 @@ function renderTransactions() {
     return;
   }
 
-  container.innerHTML = [...data.transactions]
-    .reverse()
-    .map(transaction => {
+  container.innerHTML = data.transactions
+    .map((transaction, index) => {
       const date = new Date(transaction.date);
 
       const dateText = Number.isNaN(date.getTime())
@@ -251,16 +369,40 @@ function renderTransactions() {
               ${sign} ${money(transaction.amount)}
             </strong>
           </div>
+
           <p style="color:var(--muted);font-size:12px;margin-top:8px">
             ${escapeHTML(dateText)}
           </p>
+
           <p style="color:var(--muted);font-size:12px;margin-top:6px">
             ${escapeHTML(details)}
           </p>
+
+          <button
+            type="button"
+            class="delete-transaction-btn"
+            data-index="${index}"
+            style="margin-top:12px;padding:8px 14px;background:#d93636;color:white;border:0;border-radius:7px;cursor:pointer">
+            Delete
+          </button>
         </div>
       `;
     })
+    .reverse()
     .join("");
 }
+
+// DELETE BUTTON EVENT
+document.addEventListener("click", function(event) {
+  const button = event.target.closest(".delete-transaction-btn");
+
+  if (!button) return;
+
+  const index = Number(button.dataset.index);
+
+  if (Number.isInteger(index)) {
+    deleteTransaction(index);
+  }
+});
 
 renderDashboard();

@@ -196,6 +196,282 @@ function escapeHTML(value) {
   })[character]);
 }
 
+// REVERSE TRANSACTION
+function reverseTransaction(transaction) {
+  const amount = Number(transaction.amount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return false;
+  }
+
+  if (transaction.type === "Income") {
+    const shares = {};
+
+    for (const part of Object.keys(allocation)) {
+      shares[part] = amount * allocation[part] / 100;
+
+      if (data.parts[part] + 0.001 < shares[part]) {
+        return false;
+      }
+    }
+
+    for (const part of Object.keys(shares)) {
+      data.parts[part] -= shares[part];
+
+      if (Math.abs(data.parts[part]) < 0.001) {
+        data.parts[part] = 0;
+      }
+    }
+
+    data.income -= amount;
+    return true;
+  }
+
+  if (transaction.type === "Expense") {
+    const deductions = transaction.deductions || {};
+
+    for (const part of Object.keys(partNames)) {
+      const value = Number(deductions[part] || 0);
+
+      if (!Number.isFinite(value) || value < 0) {
+        return false;
+      }
+    }
+
+    for (const part of Object.keys(partNames)) {
+      data.parts[part] += Number(deductions[part] || 0);
+    }
+
+    data.expenses -= amount;
+    return true;
+  }
+
+  if (transaction.type === "Transfer") {
+    const from = transaction.from;
+    const to = transaction.to;
+
+    if (!partNames[from] || !partNames[to] || from === to) {
+      return false;
+    }
+
+    if (data.parts[to] + 0.001 < amount) {
+      return false;
+    }
+
+    data.parts[to] -= amount;
+    data.parts[from] += amount;
+
+    if (Math.abs(data.parts[to]) < 0.001) {
+      data.parts[to] = 0;
+    }
+
+    return true;
+  }
+
+  return false;
+}
+
+// APPLY EDITED TRANSACTION
+function applyTransaction(transaction) {
+  const amount = Number(transaction.amount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return false;
+  }
+
+  if (transaction.type === "Income") {
+    data.income += amount;
+
+    Object.keys(allocation).forEach(part => {
+      data.parts[part] += amount * allocation[part] / 100;
+    });
+
+    return true;
+  }
+
+  if (transaction.type === "Expense") {
+    const deductions = transaction.deductions || {};
+    let total = 0;
+
+    for (const part of Object.keys(partNames)) {
+      const value = Number(deductions[part] || 0);
+
+      if (!Number.isFinite(value) || value < 0) {
+        return false;
+      }
+
+      total += value;
+
+      if (value > data.parts[part] + 0.001) {
+        return false;
+      }
+    }
+
+    if (Math.abs(total - amount) > 0.001) {
+      return false;
+    }
+
+    for (const part of Object.keys(partNames)) {
+      data.parts[part] -= Number(deductions[part] || 0);
+    }
+
+    data.expenses += amount;
+    return true;
+  }
+
+  if (transaction.type === "Transfer") {
+    const from = transaction.from;
+    const to = transaction.to;
+
+    if (!partNames[from] || !partNames[to] || from === to) {
+      return false;
+    }
+
+    if (amount > data.parts[from] + 0.001) {
+      return false;
+    }
+
+    data.parts[from] -= amount;
+    data.parts[to] += amount;
+
+    return true;
+  }
+
+  return false;
+}
+
+// EDIT TRANSACTION
+function editTransaction(index) {
+  const transaction = data.transactions[index];
+
+  if (!transaction) {
+    alert("Transaction not found.");
+    return;
+  }
+
+  // Only the latest transaction can be edited safely.
+  if (index !== data.transactions.length - 1) {
+    alert(
+      "For safety, edit the latest transaction first.\n\n" +
+      "Please edit or delete newer transactions before editing this one."
+    );
+    return;
+  }
+
+  let updated = {
+    ...transaction,
+    date: transaction.date
+  };
+
+  if (transaction.type === "Income") {
+    const value = prompt(
+      "Enter updated Income amount:",
+      transaction.amount
+    );
+
+    if (value === null) return;
+
+    updated.amount = Number(value);
+  }
+
+  else if (transaction.type === "Expense") {
+    const value = prompt(
+      "Enter updated Expense total:",
+      transaction.amount
+    );
+
+    if (value === null) return;
+
+    updated.amount = Number(value);
+    updated.deductions = {};
+
+    for (const part of Object.keys(partNames)) {
+      const oldValue = transaction.deductions?.[part] || 0;
+
+      const deduction = prompt(
+        "Enter amount from " + partNames[part] + ":",
+        oldValue
+      );
+
+      if (deduction === null) return;
+
+      updated.deductions[part] = Number(deduction);
+    }
+  }
+
+  else if (transaction.type === "Transfer") {
+    const from = prompt(
+      "Enter From part:\npersonal, saving, emergency, jar",
+      transaction.from
+    );
+
+    if (from === null) return;
+
+    const to = prompt(
+      "Enter To part:\npersonal, saving, emergency, jar",
+      transaction.to
+    );
+
+    if (to === null) return;
+
+    const value = prompt(
+      "Enter updated Transfer amount:",
+      transaction.amount
+    );
+
+    if (value === null) return;
+
+    updated.from = from.trim().toLowerCase();
+    updated.to = to.trim().toLowerCase();
+    updated.amount = Number(value);
+  }
+
+  else {
+    alert("This transaction type cannot be edited here.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to save these changes?")) {
+    return;
+  }
+
+  // Save current balances in case validation fails.
+  const oldState = {
+    income: data.income,
+    expenses: data.expenses,
+    parts: { ...data.parts }
+  };
+
+  // Reverse old transaction first.
+  if (!reverseTransaction(transaction)) {
+    alert(
+      "Cannot edit this transaction safely.\n\n" +
+      "Please check the available balances."
+    );
+    return;
+  }
+
+  // Apply updated transaction.
+  if (!applyTransaction(updated)) {
+    data.income = oldState.income;
+    data.expenses = oldState.expenses;
+    data.parts = oldState.parts;
+
+    alert(
+      "Updated transaction could not be applied.\n\n" +
+      "Please check the amount and available balances.\n" +
+      "No changes have been saved."
+    );
+    return;
+  }
+
+  data.transactions[index] = updated;
+
+  saveData();
+
+  alert("Transaction updated successfully.");
+}
+
 // DELETE TRANSACTION
 function deleteTransaction(index) {
   const transaction = data.transactions[index];
@@ -222,7 +498,6 @@ function deleteTransaction(index) {
     return;
   }
 
-  // DELETE INCOME
   if (type === "Income") {
     const shares = {};
 
@@ -253,7 +528,6 @@ function deleteTransaction(index) {
     data.income -= amount;
   }
 
-  // DELETE EXPENSE
   else if (type === "Expense") {
     const deductions = transaction.deductions || {};
 
@@ -273,7 +547,6 @@ function deleteTransaction(index) {
     data.expenses -= amount;
   }
 
-  // DELETE TRANSFER
   else if (type === "Transfer") {
     const from = transaction.from;
     const to = transaction.to;
@@ -312,6 +585,7 @@ function deleteTransaction(index) {
   alert("Transaction deleted successfully.");
 }
 
+// RENDER TRANSACTION HISTORY
 function renderTransactions() {
   const container = document.getElementById("transactionHistory");
   if (!container) return;
@@ -378,19 +652,42 @@ function renderTransactions() {
             ${escapeHTML(details)}
           </p>
 
-          <button
-            type="button"
-            class="delete-transaction-btn"
-            data-index="${index}"
-            style="margin-top:12px;padding:8px 14px;background:#d93636;color:white;border:0;border-radius:7px;cursor:pointer">
-            Delete
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button
+              type="button"
+              class="edit-transaction-btn"
+              data-index="${index}"
+              style="padding:8px 14px;background:#1976d2;color:white;border:0;border-radius:7px;cursor:pointer">
+              Edit
+            </button>
+
+            <button
+              type="button"
+              class="delete-transaction-btn"
+              data-index="${index}"
+              style="padding:8px 14px;background:#d93636;color:white;border:0;border-radius:7px;cursor:pointer">
+              Delete
+            </button>
+          </div>
         </div>
       `;
     })
     .reverse()
     .join("");
 }
+
+// EDIT BUTTON EVENT
+document.addEventListener("click", function(event) {
+  const button = event.target.closest(".edit-transaction-btn");
+
+  if (!button) return;
+
+  const index = Number(button.dataset.index);
+
+  if (Number.isInteger(index)) {
+    editTransaction(index);
+  }
+});
 
 // DELETE BUTTON EVENT
 document.addEventListener("click", function(event) {

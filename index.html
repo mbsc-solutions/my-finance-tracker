@@ -40,34 +40,60 @@
     <h2 class="section-title">My Money Allocation</h2>
     <section class="parts">
       <div class="part-card">
-        <h3>Personal – SBI</h3>
-        <p>Allocation: 50%</p>
+        <h3>Personal – SBI (50%)</h3>
+        <p>Personal Balance</p>
         <strong id="personal">₹0.00</strong>
       </div>
       <div class="part-card">
-        <h3>Savings – IPPB</h3>
-        <p>Allocation: 20%</p>
+        <h3>Savings – IPPB (20%)</h3>
+        <p>Savings Balance</p>
         <strong id="saving">₹0.00</strong>
       </div>
       <div class="part-card">
-        <h3>Emergency – IPPB</h3>
-        <p>Allocation: 20%</p>
+        <h3>Emergency – IPPB (20%)</h3>
+        <p>Emergency Balance</p>
         <strong id="emergency">₹0.00</strong>
       </div>
       <div class="part-card">
-        <h3>Jar – On Payment</h3>
-        <p>Allocation: 10%</p>
+        <h3>Jar – On Payment (10%)</h3>
+        <p>Jar Balance</p>
         <strong id="jar">₹0.00</strong>
       </div>
     </section>
 
-    <h2 class="section-title">Next: Transactions & Reports</h2>
-    <div class="card">
-      <p style="color:var(--muted)">
-        Your income, expenses, transfers, lending and repayment
-        management will be added in the next steps.
+    <h2 class="section-title">Add New Income</h2>
+    <section class="card">
+      <form id="incomeForm">
+        <label for="incomeAmount">Income Amount (₹)</label>
+        <input
+          id="incomeAmount"
+          type="number"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter income amount"
+          required
+          style="width:100%;padding:13px;margin:12px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px"
+        >
+        <button
+          type="submit"
+          style="padding:12px 20px;background:#20bd83;color:#07131a;border:0;border-radius:8px;font-weight:bold;cursor:pointer"
+        >Add Income & Allocate</button>
+      </form>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px">
+        Income will be divided automatically: Personal 50%, Savings 20%,
+        Emergency 20%, Jar 10%.
       </p>
-    </div>
+    </section>
   </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("incomeForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const amount = document.getElementById("incomeAmount").value;
+      addIncome(amount);
+      document.getElementById("incomeAmount").value = "";
+    });
+  </script>
 </body>
 </html>

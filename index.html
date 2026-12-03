@@ -146,6 +146,61 @@ document.getElementById("expenseForm").addEventListener("submit", function(event
 });
 </script>
 
+<h2 class="section-title">Transfer Between Parts</h2>
+
+<section class="card">
+  <form id="transferForm">
+
+    <label for="transferFrom">Transfer From</label>
+    <select id="transferFrom" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+      <option value="personal">Personal – SBI</option>
+      <option value="saving">Savings – IPPB</option>
+      <option value="emergency">Emergency – IPPB</option>
+      <option value="jar">Jar – On Payment</option>
+    </select>
+
+    <label for="transferTo">Transfer To</label>
+    <select id="transferTo" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+      <option value="saving">Savings – IPPB</option>
+      <option value="personal">Personal – SBI</option>
+      <option value="emergency">Emergency – IPPB</option>
+      <option value="jar">Jar – On Payment</option>
+    </select>
+
+    <label for="transferAmount">Transfer Amount (₹)</label>
+    <input id="transferAmount" type="number" min="0.01"
+      step="0.01" placeholder="Enter amount" required
+      style="width:100%;padding:13px;margin:10px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
+
+    <button type="submit"
+      style="padding:12px 20px;margin-top:10px;background:#3185f5;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer">
+      Transfer Money
+    </button>
+  </form>
+</section>
+
+<script>
+document.getElementById("transferForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const from = document.getElementById("transferFrom").value;
+  const to = document.getElementById("transferTo").value;
+  const amount = document.getElementById("transferAmount").value;
+
+  if (from === to) {
+    alert("From and To must be different.");
+    return;
+  }
+
+  if (addTransfer(from, to, amount)) {
+    document.getElementById("transferAmount").value = "";
+    alert("Transfer completed successfully.");
+  }
+});
+</script>
+
 <h2 class="section-title">Transaction History</h2>
 
 <section class="card">

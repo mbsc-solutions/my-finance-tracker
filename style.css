@@ -1,0 +1,131 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0b1220;
+  --panel: #151f30;
+  --panel-light: #1d2a3e;
+  --text: #f4f7fb;
+  --muted: #9aa9bd;
+  --blue: #3185f5;
+  --green: #20bd83;
+  --red: #f05b66;
+  --gold: #f4b942;
+  --border: #29384d;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  font-size: 25px;
+  letter-spacing: 0.5px;
+}
+
+.header p {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.status {
+  background: #173b32;
+  color: #58e0ad;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+}
+
+.card h3 {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 13px;
+}
+
+.amount {
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.gold { color: var(--gold); }
+
+.section-title {
+  font-size: 19px;
+  margin: 25px 0 15px;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.part-card {
+  background: var(--panel-light);
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.part-card h3 {
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.part-card p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.part-card strong {
+  font-size: 21px;
+}
+
+@media (max-width: 600px) {
+  body { padding: 13px; }
+  .header h1 { font-size: 21px; }
+  .amount { font-size: 23px; }
+}

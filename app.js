@@ -30,6 +30,13 @@ data.transactions = Array.isArray(data.transactions)
   ? data.transactions
   : [];
 
+const partNames = {
+  personal: "Personal – SBI",
+  saving: "Savings – IPPB",
+  emergency: "Emergency – IPPB",
+  jar: "Jar – On Payment"
+};
+
 function money(amount) {
   return "₹" + Number(amount).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
@@ -99,7 +106,7 @@ function addExpense(amount, deductions) {
     return false;
   }
 
-  const parts = ["personal", "saving", "emergency", "jar"];
+  const parts = Object.keys(partNames);
 
   for (const part of parts) {
     const value = Number(deductions[part]);
@@ -121,7 +128,7 @@ function addExpense(amount, deductions) {
 
   for (const part of parts) {
     if (deductions[part] > data.parts[part]) {
-      alert("Insufficient balance in " + part + ".");
+      alert("Insufficient balance in " + partNames[part]);
       return false;
     }
   }
@@ -136,6 +143,39 @@ function addExpense(amount, deductions) {
     type: "Expense",
     amount,
     deductions: { ...deductions },
+    date: new Date().toISOString()
+  });
+
+  saveData();
+  return true;
+}
+
+function addTransfer(from, to, amount) {
+  amount = Number(amount);
+
+  if (!partNames[from] || !partNames[to] || from === to) {
+    alert("Please select two different parts.");
+    return false;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Enter a valid transfer amount.");
+    return false;
+  }
+
+  if (amount > data.parts[from]) {
+    alert("Insufficient balance in " + partNames[from]);
+    return false;
+  }
+
+  data.parts[from] -= amount;
+  data.parts[to] += amount;
+
+  data.transactions.push({
+    type: "Transfer",
+    amount,
+    from,
+    to,
     date: new Date().toISOString()
   });
 
@@ -163,42 +203,52 @@ function renderTransactions() {
     return;
   }
 
-  const partNames = {
-    personal: "Personal – SBI",
-    saving: "Savings – IPPB",
-    emergency: "Emergency – IPPB",
-    jar: "Jar – On Payment"
-  };
-
   container.innerHTML = [...data.transactions]
     .reverse()
     .map(transaction => {
       const date = new Date(transaction.date);
+
       const dateText = Number.isNaN(date.getTime())
         ? "Date unavailable"
         : date.toLocaleString("en-IN");
 
       let details = "";
+      let sign = "";
+      let color = "blue";
 
-      if (transaction.type === "Expense" && transaction.deductions) {
-        details = Object.entries(transaction.deductions)
-          .filter(([, value]) => Number(value) > 0)
-          .map(([part, value]) =>
-            `${partNames[part] || escapeHTML(part)}: ${money(value)}`
-          )
-          .join(" | ");
-      } else if (transaction.type === "Income") {
-        details = "Automatically allocated: 50% / 20% / 20% / 10%";
+      if (transaction.type === "Income") {
+        details = "Automatic allocation: 50% / 20% / 20% / 10%";
+        sign = "+";
+        color = "green";
       }
 
-      const isIncome = transaction.type === "Income";
+      if (transaction.type === "Expense") {
+        details = Object.entries(transaction.deductions || {})
+          .filter(([, value]) => Number(value) > 0)
+          .map(([part, value]) =>
+            `${partNames[part] || part}: ${money(value)}`
+          )
+          .join(" | ");
+
+        sign = "-";
+        color = "red";
+      }
+
+      if (transaction.type === "Transfer") {
+        details =
+          `${partNames[transaction.from] || transaction.from} → ` +
+          `${partNames[transaction.to] || transaction.to}`;
+
+        sign = "↔";
+        color = "blue";
+      }
 
       return `
         <div style="background:var(--panel-light);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <strong>${escapeHTML(transaction.type)}</strong>
-            <strong class="${isIncome ? "green" : "red"}">
-              ${isIncome ? "+" : "-"}${money(transaction.amount)}
+            <strong class="${color}">
+              ${sign} ${money(transaction.amount)}
             </strong>
           </div>
           <p style="color:var(--muted);font-size:12px;margin-top:8px">

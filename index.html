@@ -1,12 +1,73 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
   <title>MY FINANCE TRACKER</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>MY FINANCE TRACKER</h1>
-  <p>My Personal Finance Management</p>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>MY FINANCE TRACKER</h1>
+        <p>Personal Income & Expense Management</p>
+      </div>
+      <span class="status">● Personal Dashboard</span>
+    </header>
+
+    <section class="dashboard">
+      <div class="card">
+        <h3>Total Available Balance</h3>
+        <div class="amount blue" id="balance">₹0.00</div>
+      </div>
+      <div class="card">
+        <h3>Total Income</h3>
+        <div class="amount green" id="income">₹0.00</div>
+      </div>
+      <div class="card">
+        <h3>Total Expenses</h3>
+        <div class="amount red" id="expenses">₹0.00</div>
+      </div>
+      <div class="card">
+        <h3>Total Savings</h3>
+        <div class="amount gold" id="savings">₹0.00</div>
+      </div>
+    </section>
+
+    <h2 class="section-title">My Money Allocation</h2>
+    <section class="parts">
+      <div class="part-card">
+        <h3>Personal – SBI</h3>
+        <p>Allocation: 50%</p>
+        <strong id="personal">₹0.00</strong>
+      </div>
+      <div class="part-card">
+        <h3>Savings – IPPB</h3>
+        <p>Allocation: 20%</p>
+        <strong id="saving">₹0.00</strong>
+      </div>
+      <div class="part-card">
+        <h3>Emergency – IPPB</h3>
+        <p>Allocation: 20%</p>
+        <strong id="emergency">₹0.00</strong>
+      </div>
+      <div class="part-card">
+        <h3>Jar – On Payment</h3>
+        <p>Allocation: 10%</p>
+        <strong id="jar">₹0.00</strong>
+      </div>
+    </section>
+
+    <h2 class="section-title">Next: Transactions & Reports</h2>
+    <div class="card">
+      <p style="color:var(--muted)">
+        Your income, expenses, transfers, lending and repayment
+        management will be added in the next steps.
+      </p>
+    </div>
+  </main>
 </body>
 </html>

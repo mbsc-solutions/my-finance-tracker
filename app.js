@@ -75,11 +75,17 @@ function renderDashboard() {
   renderTransactions();
 }
 
-function addIncome(amount) {
+function addIncome(amount, source) {
   amount = Number(amount);
+  source = String(source || "").trim();
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("Enter a valid income amount.");
+    return;
+  }
+
+  if (!source) {
+    alert("Please enter the income source.");
     return;
   }
 
@@ -92,12 +98,12 @@ function addIncome(amount) {
   data.transactions.push({
     type: "Income",
     amount,
+    source,
     date: new Date().toISOString()
   });
 
   saveData();
 }
-
 function addExpense(amount, deductions) {
   amount = Number(amount);
 

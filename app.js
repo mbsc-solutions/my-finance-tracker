@@ -104,11 +104,17 @@ function addIncome(amount, source) {
 
   saveData();
 }
-addExpense(amount, deductions, purpose);
+function addExpense(amount, deductions, purpose) {
   amount = Number(amount);
+  purpose = String(purpose || "").trim();
 
   if (!Number.isFinite(amount) || amount <= 0) {
     alert("Enter a valid expense amount.");
+    return false;
+  }
+
+  if (!purpose) {
+    alert("Please enter the expense purpose.");
     return false;
   }
 
@@ -151,6 +157,7 @@ addExpense(amount, deductions, purpose);
   data.transactions.push({
     type: "Expense",
     amount,
+    purpose,
     deductions: cleanDeductions,
     date: new Date().toISOString()
   });

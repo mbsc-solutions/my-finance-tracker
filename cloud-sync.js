@@ -328,16 +328,22 @@
       await loadScript("lending.js");
       await loadScript("reports.js");
 
-      const incomeScript = document.createElement("script");
-      incomeScript.textContent = `
-        document.getElementById("incomeForm").addEventListener("submit", function(event) {
-          event.preventDefault();
-          const amount = document.getElementById("incomeAmount").value;
-          addIncome(amount);
-          document.getElementById("incomeAmount").value = "";
-        });
-      `;
-      document.body.appendChild(incomeScript);
+      
+const incomeScript = document.createElement("script");
+incomeScript.textContent = `
+  document.getElementById("incomeForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const amount = document.getElementById("incomeAmount").value;
+    const source = document.getElementById("incomeSource").value.trim();
+
+    addIncome(amount, source);
+
+    document.getElementById("incomeAmount").value = "";
+    document.getElementById("incomeSource").value = "";
+  });
+`;
+document.body.appendChild(incomeScript);
 
       await loadScript("backup.js");
 

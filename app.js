@@ -104,7 +104,7 @@ function addIncome(amount, source) {
 
   saveData();
 }
-function addExpense(amount, deductions) {
+addExpense(amount, deductions, purpose);
   amount = Number(amount);
 
   if (!Number.isFinite(amount) || amount <= 0) {

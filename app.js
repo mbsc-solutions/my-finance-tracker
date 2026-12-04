@@ -629,16 +629,20 @@ function renderTransactions() {
       }
 
       if (transaction.type === "Expense") {
-        details = Object.entries(transaction.deductions || {})
-          .filter(([, value]) => Number(value) > 0)
-          .map(([part, value]) =>
-            `${partNames[part] || part}: ${money(value)}`
-          )
-          .join(" | ");
+  const deductionDetails = Object.entries(transaction.deductions || {})
+    .filter(([, value]) => Number(value) > 0)
+    .map(([part, value]) =>
+      `${partNames[part] || part}: ${money(value)}`
+    )
+    .join(" | ");
 
-        sign = "-";
-        color = "red";
-      }
+  details =
+    "Purpose: " + (transaction.purpose || "Not specified") +
+    (deductionDetails ? " | " + deductionDetails : "");
+
+  sign = "-";
+  color = "red";
+}
 
       if (transaction.type === "Transfer") {
         details =

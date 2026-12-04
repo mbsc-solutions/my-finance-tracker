@@ -104,7 +104,11 @@
     <input id="expenseAmount" type="number" min="0.01" step="0.01"
       placeholder="Enter total expense" required
       style="width:100%;padding:13px;margin:12px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
-
+<label for="expensePurpose">Expense Purpose</label>
+<input id="expensePurpose" type="text"
+  placeholder="What did you spend this money for?"
+  required
+  style="width:100%;padding:13px;margin:12px 0;background:#1d2a3e;color:white;border:1px solid #29384d;border-radius:8px">
     <h3 style="margin:15px 0">Select Deduction Amounts</h3>
 
     <label>Personal – SBI</label>
@@ -139,7 +143,9 @@ document.getElementById("expenseForm").addEventListener("submit", function(event
   event.preventDefault();
 
   const amount = Number(document.getElementById("expenseAmount").value);
-
+const purpose = document.getElementById("expensePurpose").value.trim();
+  addExpense(amount, deductions);
+  addExpense(amount, deductions, purpose);
   const deductions = {
     personal: Number(document.getElementById("deductPersonal").value),
     saving: Number(document.getElementById("deductSaving").value),

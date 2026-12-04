@@ -615,7 +615,8 @@ function renderTransactions() {
       let color = "blue";
 
       if (transaction.type === "Income") {
-        details = "Automatic allocation: 50% / 20% / 20% / 10%";
+        details = "Source: " + (transaction.source || "Not specified") +
+  " | Automatic allocation: 50% / 20% / 20% / 10%";
         sign = "+";
         color = "green";
       }

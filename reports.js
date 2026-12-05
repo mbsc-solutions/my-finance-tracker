@@ -398,7 +398,58 @@ function reportGenerate() {
 
   // For daily/monthly reports, show the monthly chart for the selected year.
   const chartYear = selected.slice(0, 4);
+// SEPARATE INCOME, EXPENSE AND TRANSFER DETAILS
 
+const incomeRows = [...filtered]
+  .filter(item => item.type === "Income")
+  .reverse()
+  .map(item => `
+    <tr>
+      <td>${reportEscape(item.date || "")}</td>
+      <td>${reportEscape(item.source || "Not specified")}</td>
+      <td>${reportMoney(item.amount)}</td>
+    </tr>
+  `).join("");
+
+const expenseRows = [...filtered]
+  .filter(item => item.type === "Expense")
+  .reverse()
+  .map(item => {
+    const deductions = Object.entries(item.deductions || {})
+      .filter(([, value]) => Number(value) > 0)
+      .map(([part, value]) => {
+        const names = {
+          personal: "Personal",
+          saving: "Savings",
+          emergency: "Emergency",
+          jar: "Jar"
+        };
+
+        return (names[part] || part) + ": " + reportMoney(value);
+      })
+      .join(" | ");
+
+    return `
+      <tr>
+        <td>${reportEscape(item.date || "")}</td>
+        <td>${reportEscape(item.purpose || "Not specified")}</td>
+        <td>${reportEscape(deductions)}</td>
+        <td>${reportMoney(item.amount)}</td>
+      </tr>
+    `;
+  }).join("");
+
+const transferRows = [...filtered]
+  .filter(item => item.type === "Transfer")
+  .reverse()
+  .map(item => `
+    <tr>
+      <td>${reportEscape(item.date || "")}</td>
+      <td>${reportEscape(item.from || "")}</td>
+      <td>${reportEscape(item.to || "")}</td>
+      <td>${reportMoney(item.amount)}</td>
+    </tr>
+  `).join("");
   const results = document.getElementById("reportResults");
 
   results.innerHTML = `
@@ -518,20 +569,55 @@ function reportGenerate() {
         </table>
       </div>
 
-      <h3>Transaction Details</h3>
-      <div class="report-table-wrap">
-        <table class="report-table">
-          <thead>
-            <tr>
-  <th>Type</th>
-  <th>Date</th>
-  <th>Source / Purpose / Details</th>
-  <th>Amount</th>
-</tr>
-          </thead>
-          <tbody>${transactionRows}</tbody>
-        </table>
-      </div>
+      <h3>Income Details</h3>
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Income Source</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${incomeRows || `<tr><td colspan="3">No income found for this period.</td></tr>`}
+    </tbody>
+  </table>
+</div>
+
+<h3>Expense Details</h3>
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Expense Purpose</th>
+        <th>Deducted From</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${expenseRows || `<tr><td colspan="4">No expenses found for this period.</td></tr>`}
+    </tbody>
+  </table>
+</div>
+
+<h3>Transfer Details</h3>
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${transferRows || `<tr><td colspan="4">No transfers found for this period.</td></tr>`}
+    </tbody>
+  </table>
+</div>
 
       <p class="report-note">
         Note: Daily / Monthly / Yearly income and expense totals use the selected period.

@@ -522,7 +522,12 @@ function reportGenerate() {
       <div class="report-table-wrap">
         <table class="report-table">
           <thead>
-            <tr><th>Type</th><th>Date</th><th>Amount</th></tr>
+            <tr>
+  <th>Type</th>
+  <th>Date</th>
+  <th>Source / Purpose / Details</th>
+  <th>Amount</th>
+</tr>
           </thead>
           <tbody>${transactionRows}</tbody>
         </table>

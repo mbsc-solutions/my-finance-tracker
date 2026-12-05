@@ -580,3 +580,96 @@ a:hover {
     font-size: 19px;
   }
 }
+
+/* =====================================
+   TRANSACTION HISTORY - PREMIUM CARDS
+   ===================================== */
+
+#transactionHistory > div {
+  background: linear-gradient(145deg, #1b2b42, #111d30) !important;
+  border: 1px solid rgba(164, 187, 220, .16) !important;
+  border-radius: 16px !important;
+  padding: 19px !important;
+  margin-bottom: 14px !important;
+  box-shadow: 0 9px 24px rgba(0, 0, 0, .20);
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+#transactionHistory > div:hover {
+  border-color: rgba(245, 189, 79, .35) !important;
+  transform: translateY(-2px);
+}
+
+#transactionHistory > div > div:first-child {
+  align-items: center;
+}
+
+#transactionHistory > div > div:first-child strong:first-child {
+  color: #f4f7fc;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+#transactionHistory > div > div:first-child strong.green {
+  color: #31d6a0;
+  font-size: 19px;
+}
+
+#transactionHistory > div > div:first-child strong.red {
+  color: #ff6478;
+  font-size: 19px;
+}
+
+#transactionHistory > div > div:first-child strong.blue {
+  color: #4b9cff;
+  font-size: 19px;
+}
+
+#transactionHistory > div > p {
+  color: #a5b5ca !important;
+  font-size: 13px !important;
+  overflow-wrap: anywhere;
+}
+
+#transactionHistory .edit-transaction-btn {
+  background: #236fc1 !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 9px !important;
+  padding: 9px 17px !important;
+}
+
+#transactionHistory .delete-transaction-btn {
+  background: #b93646 !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .12) !important;
+  border-radius: 9px !important;
+  padding: 9px 17px !important;
+}
+
+#transactionHistory .edit-transaction-btn:hover {
+  background: #3188df !important;
+}
+
+#transactionHistory .delete-transaction-btn:hover {
+  background: #e04759 !important;
+}
+
+@media (max-width: 700px) {
+  #transactionHistory > div {
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+
+  #transactionHistory > div > div:first-child strong.green,
+  #transactionHistory > div > div:first-child strong.red,
+  #transactionHistory > div > div:first-child strong.blue {
+    font-size: 17px;
+  }
+
+  #transactionHistory .edit-transaction-btn,
+  #transactionHistory .delete-transaction-btn {
+    min-height: 42px;
+    padding: 9px 16px !important;
+  }
+}

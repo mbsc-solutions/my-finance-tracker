@@ -353,14 +353,48 @@ function reportGenerate() {
     "Yearly Report – " + selected;
 
   const transactionRows = filtered.length
-    ? [...filtered].reverse().map(item => `
+  ? [...filtered].reverse().map(item => {
+      let details = "";
+
+      if (item.type === "Income") {
+        details = "Source: " + (item.source || "Not specified");
+      }
+
+      else if (item.type === "Expense") {
+        const deductions = Object.entries(item.deductions || {})
+          .filter(([, value]) => Number(value) > 0)
+          .map(([part, value]) => {
+            const names = {
+              personal: "Personal",
+              saving: "Savings",
+              emergency: "Emergency",
+              jar: "Jar"
+            };
+
+            return (names[part] || part) + ": " + reportMoney(value);
+          })
+          .join(" | ");
+
+        details =
+          "Purpose: " + (item.purpose || "Not specified") +
+          (deductions ? " | " + deductions : "");
+      }
+
+      else if (item.type === "Transfer") {
+        details = "From: " + (item.from || "") +
+          " | To: " + (item.to || "");
+      }
+
+      return `
         <tr>
           <td>${reportEscape(item.type || "Transaction")}</td>
           <td>${reportEscape(item.date || "")}</td>
+          <td>${reportEscape(details)}</td>
           <td>${reportMoney(item.amount)}</td>
         </tr>
-      `).join("")
-    : `<tr><td colspan="3">No transactions found for this period.</td></tr>`;
+      `;
+    }).join("")
+  : `<tr><td colspan="4">No transactions found for this period.</td></tr>`;
 
   // For daily/monthly reports, show the monthly chart for the selected year.
   const chartYear = selected.slice(0, 4);

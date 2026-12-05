@@ -143,9 +143,8 @@ document.getElementById("expenseForm").addEventListener("submit", function(event
   event.preventDefault();
 
   const amount = Number(document.getElementById("expenseAmount").value);
-const purpose = document.getElementById("expensePurpose").value.trim();
-  addExpense(amount, deductions);
-  addExpense(amount, deductions, purpose);
+  const purpose = document.getElementById("expensePurpose").value.trim();
+
   const deductions = {
     personal: Number(document.getElementById("deductPersonal").value),
     saving: Number(document.getElementById("deductSaving").value),
@@ -153,12 +152,12 @@ const purpose = document.getElementById("expensePurpose").value.trim();
     jar: Number(document.getElementById("deductJar").value)
   };
 
-  addExpense(amount, deductions);
+  if (addExpense(amount, deductions, purpose)) {
+    document.getElementById("expenseForm").reset();
 
-  document.getElementById("expenseForm").reset();
-
-  ["deductPersonal", "deductSaving", "deductEmergency", "deductJar"]
-    .forEach(id => document.getElementById(id).value = 0);
+    ["deductPersonal", "deductSaving", "deductEmergency", "deductJar"]
+      .forEach(id => document.getElementById(id).value = 0);
+  }
 });
 </script>
 

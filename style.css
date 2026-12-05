@@ -673,3 +673,130 @@ a:hover {
     padding: 9px 16px !important;
   }
 }
+
+/* =====================================
+   PREMIUM FINANCE FORMS
+   ===================================== */
+
+/* FORM CARDS */
+section.card:has(#incomeForm),
+section.card:has(#expenseForm),
+section.card:has(#transferForm),
+section.card:has(#payableForm) {
+  background: linear-gradient(145deg, #192a42, #101a2b);
+  border: 1px solid rgba(164, 187, 220, .18);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+}
+
+/* FORM INPUTS */
+#incomeForm input,
+#expenseForm input,
+#transferForm input,
+#transferForm select,
+#payableForm input {
+  width: 100% !important;
+  padding: 14px !important;
+  margin: 9px 0 14px !important;
+  background: #0b1525 !important;
+  color: #f4f7fc !important;
+  border: 1px solid #344966 !important;
+  border-radius: 12px !important;
+  font-size: 15px;
+}
+
+/* FOCUS */
+#incomeForm input:focus,
+#expenseForm input:focus,
+#transferForm input:focus,
+#transferForm select:focus,
+#payableForm input:focus {
+  border-color: #f5bd4f !important;
+  box-shadow: 0 0 0 3px rgba(245,189,79,.12);
+}
+
+/* LABELS */
+#incomeForm label,
+#expenseForm label,
+#transferForm label,
+#payableForm label {
+  color: #e7edf7;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* INCOME BUTTON */
+#incomeForm button {
+  background: linear-gradient(120deg, #20bd83, #31d6a0) !important;
+  color: #061a15 !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 13px 22px !important;
+  font-weight: 800;
+}
+
+/* EXPENSE BUTTON */
+#expenseForm button {
+  background: linear-gradient(120deg, #d94355, #ff6478) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 13px 22px !important;
+  font-weight: 800;
+}
+
+/* TRANSFER BUTTON */
+#transferForm button {
+  background: linear-gradient(120deg, #2874d5, #4b9cff) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 13px 22px !important;
+}
+
+/* PAYABLE BUTTON */
+#payableForm button {
+  background: linear-gradient(120deg, #b88932, #f5bd4f) !important;
+  color: #171006 !important;
+  border: none !important;
+  border-radius: 11px !important;
+  padding: 13px 22px !important;
+}
+
+/* EXPENSE DEDUCTION HEADING */
+#expenseForm h3 {
+  color: #f5bd4f;
+  font-size: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(164,187,220,.16);
+}
+
+/* FORM INFORMATION */
+section.card:has(#incomeForm) > p,
+section.card:has(#expenseForm) > p {
+  color: #9aabc2 !important;
+  line-height: 1.7;
+  font-size: 13px !important;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  section.card:has(#incomeForm),
+  section.card:has(#expenseForm),
+  section.card:has(#transferForm),
+  section.card:has(#payableForm) {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  #incomeForm button,
+  #expenseForm button,
+  #transferForm button,
+  #payableForm button {
+    width: 100%;
+    min-height: 47px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+}
